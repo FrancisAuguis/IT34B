@@ -5,7 +5,9 @@ require_once(__DIR__ . '/../config/config.php');
 
 if (empty($_GET['state']) || empty($_SESSION['oauth_state']) ||
     !hash_equals($_SESSION['oauth_state'], $_GET['state'])) {
-    die('Invalid OAuth state.');
+    unset($_SESSION['oauth_state']);
+    header('Location: ' . BASE_URL . '/index.php?error=invalid_state');
+    exit;
 }
 unset($_SESSION['oauth_state']);
 
@@ -114,10 +116,7 @@ try {
     exit;
 
 } catch (Throwable $e) {
-    // TEMPORARY DEBUGGING: Show error on screen instead of redirecting.
-
-    echo "<h1>OAuth Error</h1>";
-    echo "<p>" . htmlspecialchars($e->getMessage()) . "</p>";
-    echo "<pre>" . htmlspecialchars($e->getTraceAsString()) . "</pre>";
+    error_log('Google OAuth error: ' . $e->getMessage());
+    header('Location: ' . BASE_URL . '/login.php?error=oauth');
     exit;
 }

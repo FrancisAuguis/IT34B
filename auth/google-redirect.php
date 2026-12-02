@@ -9,10 +9,12 @@ $client->addScope('email');
 $client->addScope('profile');
 
 // Security: Generate a random state to prevent CSRF attacks
-
 $_SESSION['oauth_state'] = bin2hex(random_bytes(16));
 $client->setState($_SESSION['oauth_state']);
 
-// Send the user to Google
+// Ensure session is saved before redirecting to Google
+session_write_close();
 
+// Send the user to Google
 header('Location: ' . $client->createAuthUrl());
+exit;
